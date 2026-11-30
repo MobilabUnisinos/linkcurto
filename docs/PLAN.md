@@ -60,16 +60,16 @@ Em cada task: escrever os testes dos CAs, vê-los falhar, implementar até passa
 |---|---|---|---|
 | T01 | Esqueleto: `app/`, `tests/`, `pyproject.toml` (pytest, ruff, marker `load` excluído por padrão), fixtures; `config.py` e `create_app` | CA-01, CA-02 | — |
 | T02 | `storage.py`: schema, inserção, leitura, desativação, `StorageError` | CA-52, CA-53 | T01 |
-| T03 | `auth.py` aplicada a `/api/` | CA-05 | T01 |
-| T04 | `validation.py` | CA-09 a CA-14 | T03, T05 |
-| T05 | `POST /api/links` (caminho feliz e erros estruturais) e `models.py` | CA-07, CA-08, CA-15, CA-16 | T02, T03 |
+| T03 | `auth.py` aplicada a `/api/` | CA-05 | T01, T12 (CA-05) |
+| T04 | `validation.py` | CA-09 a CA-14 | T03, T05, T12 (CA-09 a CA-12) |
+| T05 | `POST /api/links` (caminho feliz e erros estruturais) e `models.py` | CA-07, CA-08, CA-15, CA-16 | T02, T03, T12 (CA-15) |
 | T06 | `codes.py` e laço de colisão | CA-17 a CA-20 | T05 |
 | T07 | `GET /{code}`: 302, 404, formato e reservados | CA-21, CA-23, CA-30 (GET), CA-31, CA-32 | T05, T06 |
 | T08 | Contagem atômica de cliques | CA-22, CA-24, CA-26, CA-27, CA-34 | T07, T09 |
 | T09 | `GET /api/links/{code}` | CA-33, CA-35 | T07 |
 | T10 | `HEAD /{code}` | CA-06, CA-25, CA-30 | T08 |
 | T11 | Falhas no redirecionamento: log e 503 | CA-28, CA-29 | T10 |
-| T12 | Listagem paginada | CA-36 a CA-38, CA-40, CA-41 | T05 |
+| T12 | Listagem paginada | CA-36 a CA-38, CA-40, CA-41 | T05 (implementação) |
 | T13 | Rota de desativação e 410 | CA-39, CA-42 a CA-46 | T10, T12 |
 | T14 | Fechamento do contrato: auth e 503 em todas as rotas, rotas expostas | CA-03, CA-04, CA-47, CA-48 | T13 |
 | T15 | Logs sem dados sensíveis; comando de execução com `--no-access-log` | CA-51 | T14 |
@@ -85,17 +85,20 @@ Em cada task: escrever os testes dos CAs, vê-los falhar, implementar até passa
 |---|---|---|---|
 | T01 | [x] concluída | CA-01, CA-02 | — |
 | T02 | [x] concluída | CA-52, CA-53 | — |
-| T03 | [ ] implementada | — | CA-05 (aguarda T12) |
-| T04 | [ ] implementada | CA-13, CA-14 | CA-09 a CA-12 (aguardam T12) |
-| T05 | [ ] implementada | CA-07, CA-08, CA-16 | CA-15 (aguarda T12) |
+| T03 | [x] concluída | CA-05 | — |
+| T04 | [x] concluída | CA-09 a CA-14 | — |
+| T05 | [x] concluída | CA-07, CA-08, CA-15, CA-16 | — |
+| T12 | [x] concluída | CA-36 a CA-38, CA-40, CA-41 | — |
 
 - Testes de aceite (CA-01 a CA-54) escritos no commit `aa54818`.
-- CA-05, CA-09 a CA-12 e CA-15 contam os links por `GET /api/links`, entregue só na T12. Em uma execução à parte, com essa contagem feita direto no banco por um plugin temporário (sem alterar `tests/`), os seis passaram. As tasks são marcadas quando passarem na suíte sem o plugin.
+- A T12 foi antecipada: CA-05, CA-09 a CA-12 e CA-15 contam os links por `GET /api/links`.
 - CA-52 depende da criação pela API e passou a partir da T05.
+
+Em "Depende de", os CAs entre parênteses são os que só podem ser verificados com aquela dependência. A T12 precisa apenas da implementação da T05 (que usa T02 e T03); T03, T04 e T05 são concluídas junto com ela.
 
 T08 depende de T09 porque os testes observam a contagem pela consulta. CA-18 e CA-46 desativam links direto pelo armazenamento.
 
-Ordem de execução: T01, T02, T19, T03, T05, T04, T06, T07, T09, T08, T10, T11, T12, T13, T14, T15, T16, T17, T18, T20.
+Ordem de execução: T01, T02, T19, T03, T05, T12, T04, T06, T07, T09, T08, T10, T11, T13, T14, T15, T16, T17, T18, T20.
 
 ## 3. Verificações de entrega (T20)
 - [ ] URL pública responde apenas por HTTPS (RNF05).

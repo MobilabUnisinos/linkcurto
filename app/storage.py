@@ -8,6 +8,8 @@ from datetime import UTC, datetime
 
 _SCHEMA_VERSION = 1
 _BUSY_TIMEOUT_SECONDS = 1.0
+_MAX_INTEGER = 2**63 - 1
+_COLUMNS = "code, url, status, clicks, created_at, last_clicked_at"
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS links (
@@ -43,6 +45,21 @@ class Link:
 def _to_text(value: datetime) -> str:
     # largura fixa em UTC: a ordem do texto é a ordem cronológica
     return value.astimezone(UTC).isoformat(timespec="microseconds")
+
+
+def _to_link(row: tuple) -> Link:
+    """Converte uma linha com as colunas de `_COLUMNS`, na mesma ordem."""
+    code, url, status, clicks, created_at, last_clicked_at = row
+    return Link(
+        code=code,
+        url=url,
+        status=status,
+        clicks=clicks,
+        created_at=datetime.fromisoformat(created_at),
+        last_clicked_at=None
+        if last_clicked_at is None
+        else datetime.fromisoformat(last_clicked_at),
+    )
 
 
 class Storage:
@@ -85,6 +102,20 @@ class Storage:
         with self._transaction() as connection:
             return self._select(connection, code)
 
+    def list_links(self, limit: int, offset: int) -> tuple[list[Link], int]:
+        """Página do mais recente ao mais antigo e o total de links."""
+        with self._transaction() as connection:
+            # leitura explícita: total e itens vêm do mesmo estado do banco
+            connection.execute("BEGIN")
+            (total,) = connection.execute("SELECT COUNT(*) FROM links").fetchone()
+            rows = connection.execute(
+                f"SELECT {_COLUMNS} FROM links "
+                "ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",
+                # o SQLite só aceita inteiros de 64 bits
+                (limit, min(offset, _MAX_INTEGER)),
+            ).fetchall()
+        return [_to_link(row) for row in rows], total
+
     def disable_link(self, code: str) -> Link | None:
         with self._transaction() as connection:
             connection.execute(
@@ -95,20 +126,6 @@ class Storage:
     @staticmethod
     def _select(connection: sqlite3.Connection, code: str) -> Link | None:
         row = connection.execute(
-            "SELECT code, url, status, clicks, created_at, last_clicked_at "
-            "FROM links WHERE code = ?",
-            (code,),
+            f"SELECT {_COLUMNS} FROM links WHERE code = ?", (code,)
         ).fetchone()
-        if row is None:
-            return None
-        code, url, status, clicks, created_at, last_clicked_at = row
-        return Link(
-            code=code,
-            url=url,
-            status=status,
-            clicks=clicks,
-            created_at=datetime.fromisoformat(created_at),
-            last_clicked_at=None
-            if last_clicked_at is None
-            else datetime.fromisoformat(last_clicked_at),
-        )
+        return None if row is None else _to_link(row)

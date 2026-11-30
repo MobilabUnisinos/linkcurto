@@ -39,3 +39,10 @@ class LinkOut(BaseModel):
             created_at=link.created_at,
             last_clicked_at=link.last_clicked_at,
         )
+
+
+class LinkList(BaseModel):
+    items: list[LinkOut]
+    total: int
+    limit: int
+    offset: int

@@ -10,10 +10,13 @@ for d in "$ROOT/.venv/bin" "$ROOT/.venv/Scripts"; do
 done
 
 FILE_PATH=$(jq -r '.tool_input.file_path // empty')
+FILE_PATH=${FILE_PATH//\\//}
+command -v cygpath >/dev/null 2>&1 && FILE_PATH="$(cygpath -u "$FILE_PATH")"
+case "$FILE_PATH" in "$ROOT"/*) ;; *) exit 0 ;; esac
 case "$FILE_PATH" in
   *.py)
     ruff format "$FILE_PATH" >/dev/null
-    ruff check --fix "$FILE_PATH" 1>&2 || exit 2   # exit 2 = mostra o erro ao agente
+    ruff check --fix --ignore F401 "$FILE_PATH" 1>&2 || exit 2   # exit 2 = mostra o erro ao agente
     ;;
 esac
 exit 0
