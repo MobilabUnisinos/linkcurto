@@ -1,0 +1,15 @@
+# Ambiente de demonstração: sem disco persistente (docs/adr/0002-render.md).
+services:
+  - type: web
+    name: linkcurto
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /health
+    # entre aspas: sem elas, o YAML pode ler `off` como booleano
+    autoDeployTrigger: "off"
+    envVars:
+      - key: LINKCURTO_PUBLIC_BASE_URL
+        sync: false
+      - key: LINKCURTO_API_KEY
+        sync: false

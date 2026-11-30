@@ -15,7 +15,7 @@ Lida das variáveis de ambiente na inicialização. **(spec)** Se uma obrigatór
 | `LINKCURTO_DB_PATH` | sim | caminho do arquivo SQLite; arquivo e tabelas são criados se não existirem |
 
 ### 1.2 Autenticação
-Todas as rotas `/api/links...` exigem o header `X-API-Key` **(spec)** com o valor exato da chave. Ausente, vazio ou errado: `401 {"detail": "unauthorized"}`. A autenticação precede qualquer outra verificação, inclusive o parse do corpo, e uma requisição não autenticada não altera dados. `GET` e `HEAD /{code}` são públicos.
+Todas as rotas `/api/links...` exigem o header `X-API-Key` **(spec)** com o valor exato da chave. Ausente, vazio ou errado: `401 {"detail": "unauthorized"}`. A autenticação precede qualquer outra verificação, inclusive o parse do corpo, e uma requisição não autenticada não altera dados. `GET` e `HEAD /{code}` e `GET /health` são públicos.
 
 ### 1.3 Representação de link
 ```json
@@ -70,6 +70,7 @@ IP privado, `localhost` e `usuario:senha@` são aceitos (PRD §7). O destino nun
 | POST | `/api/links/{code}/deactivate` | sim | desativar |
 | GET | `/{code}` | não | redirecionar e contar |
 | HEAD | `/{code}` | não | redirecionar sem contar |
+| GET | `/health` | não | verificar se a aplicação está no ar |
 
 **(spec)** As rotas de documentação do FastAPI (`/docs`, `/redoc`, `/openapi.json`) permanecem públicas.
 
@@ -118,9 +119,12 @@ Sem corpo. Status: 200 com o link com `status: "disabled"`, também se já estav
 ### 2.6 `HEAD /{code}`
 Mesmos status e headers do `GET`, sem corpo. Não altera `clicks` nem `last_clicked_at`.
 
+### 2.7 `GET /health`
+**(spec)** Responde `200 {"status": "ok"}` enquanto a aplicação atende requisições. Não exige chave nem acessa o banco.
+
 ## 3. Operação
-- **Persistência**: SQLite em disco persistente ([ADR 0001](adr/0001-sqlite.md)).
-- **Logs**: a aplicação não registra API key, IP, User-Agent nem referrer. O servidor roda com o access log do uvicorn desligado (`--no-access-log`) **(spec)**; o mesmo vale para o proxy, quando a hospedagem for definida.
+- **Persistência**: SQLite em disco persistente ([ADR 0001](adr/0001-sqlite.md)). Exceção: o ambiente de demonstração no Render usa disco efêmero e não tem backup agendado ([ADR 0002](adr/0002-render.md)).
+- **Logs**: a aplicação não registra API key, IP, User-Agent nem referrer. O servidor roda com o access log do uvicorn desligado (`--no-access-log`) **(spec)**; o mesmo vale para o proxy da hospedagem.
 - **Backup**: `python -m app.backup <destino>` gera uma cópia consistente do banco com a aplicação em uso **(spec)**. Restaurar é parar a aplicação, substituir o arquivo do banco (removendo os arquivos `-wal` e `-shm`) pela cópia e iniciar.
 
 ## 4. Critérios de aceite
@@ -186,7 +190,7 @@ Salvo indicação em contrário: aplicação iniciada com banco temporário vazi
 - **CA-44** — Dado um código inexistente, quando é desativado, então responde 404 `not_found`.
 - **CA-45** — Dado um link desativado, quando recebe `GET` e `HEAD`, então responde 410 (`GET` com `link_disabled`), sem `Location`, e a contagem não muda.
 - **CA-46** — Dado um link ativo, quando é desativado e depois um clique é gravado diretamente no armazenamento, então a contagem não muda.
-- **CA-47** — Dado a aplicação, quando as operações do OpenAPI são listadas, então, fora da documentação, existem apenas as seis da tabela de §2; e `PUT`, `PATCH` e `DELETE /api/links/{code}` não alteram o link.
+- **CA-47** — Dado a aplicação, quando as operações do OpenAPI são listadas, então, fora da documentação, existem apenas as sete da tabela de §2; e `PUT`, `PATCH` e `DELETE /api/links/{code}` não alteram o link.
 
 ### Falhas e operação
 - **CA-48** — Dado o banco falhando, quando cada rota de gestão é chamada com a chave correta e entrada válida, então responde 503 `storage_unavailable`.
@@ -196,6 +200,9 @@ Salvo indicação em contrário: aplicação iniciada com banco temporário vazi
 - **CA-52** — Dado o schema do banco, quando suas colunas são inspecionadas, então não há dados além de código, URL, status, contagem, datas e identificador interno.
 - **CA-53** — Dado o código em `app/`, quando os imports são inspecionados, então só `app/storage.py` importa `sqlite3`.
 - **CA-54** — Dado um uvicorn real em uma instância, quando recebe 10 redirecionamentos/s por 30 s, então todos respondem 302, `clicks` é 300 e o p95 de latência medido no cliente local (limite superior do tempo no servidor) é menor que 200 ms. Marcado `load`, fora do `pytest -q` padrão **(spec)**.
+
+### Saúde
+- **CA-55** — Dado o banco falhando, quando `GET /health` é chamado sem chave, então responde 200 `{"status": "ok"}`.
 
 ## 5. Rastreabilidade
 
@@ -224,5 +231,6 @@ Salvo indicação em contrário: aplicação iniciada com banco temporário vazi
 | RNF05 | CA-01, CA-51 |
 | RNF06 | CA-51, CA-52 |
 | RNF07 | CA-53 |
+| Health check do deploy (ADR 0002) | CA-55 |
 
 Fora do alcance do pytest, verificados na entrega (ver [PLAN.md](PLAN.md)): HTTPS (RNF05), logs do proxy (RNF06), agendamento diário do backup e restauração no ambiente real (RNF04), disco persistente (RNF03) e deploy via GitHub Actions (RNF08).

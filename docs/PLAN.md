@@ -75,9 +75,10 @@ Em cada task: escrever os testes dos CAs, vê-los falhar, implementar até passa
 | T15 | Logs sem dados sensíveis; comando de execução com `--no-access-log` | CA-51 | T14 |
 | T16 | Persistência entre reinícios e `app/backup.py` | CA-49, CA-50 | T13 |
 | T17 | Teste de carga | CA-54 | T14 |
-| T18 | ADR 0002 (hospedagem, proxy, HTTPS, agendamento e destino do backup) | — | — |
-| T19 | GitHub Actions: lint e testes em PR | — | T01 |
-| T20 | Deploy pelo Actions após merge na main; verificações de entrega | — | T15 a T19 |
+| T18 | ADR 0002 (hospedagem, proxy, HTTPS, backup) | — | — |
+| T19 | GitHub Actions: lint e testes em PR e push na main; revisão por Claude | — | T01 |
+| T20 | Dockerfile, `render.yaml`, deploy pelo Actions após merge na main; verificações de entrega | — | T15 a T19, T21 |
+| T21 | `GET /health` | CA-55 | T01 |
 
 **Status**
 
@@ -90,8 +91,12 @@ Em cada task: escrever os testes dos CAs, vê-los falhar, implementar até passa
 | T05 | [x] concluída | CA-07, CA-08, CA-15, CA-16 | — |
 | T06 | [x] concluída | CA-17 a CA-20 | — |
 | T12 | [x] concluída | CA-36 a CA-38, CA-40, CA-41 | — |
+| T18 | [x] concluída | — | — |
+| T20 | [ ] arquivos escritos, deploy não executado | — | — |
+| T21 | [ ] spec atualizada | — | CA-55 |
 
-- T19: workflow em `.github/workflows/ci.yml`, ainda não executado no GitHub. Enquanto houver CAs pendentes, o passo de testes falha.
+- T19: workflows em `.github/workflows/`, ainda não executados no GitHub. Enquanto houver CAs pendentes, o passo de testes falha e o deploy não roda.
+- T21: faltam o teste do CA-55, o ajuste do CA-47 e a rota.
 - Testes de aceite (CA-01 a CA-54) escritos no commit `aa54818`.
 - A T12 foi antecipada: CA-05, CA-09 a CA-12 e CA-15 contam os links por `GET /api/links`.
 - CA-52 depende da criação pela API e passou a partir da T05.
@@ -100,12 +105,11 @@ Em "Depende de", os CAs entre parênteses são os que só podem ser verificados 
 
 T08 depende de T09 porque os testes observam a contagem pela consulta. CA-18 e CA-46 desativam links direto pelo armazenamento.
 
-Ordem de execução: T01, T02, T19, T03, T05, T12, T04, T06, T07, T09, T08, T10, T11, T13, T14, T15, T16, T17, T18, T20.
+Ordem de execução: T01, T02, T19, T03, T05, T12, T04, T06, T07, T09, T08, T10, T11, T13, T21, T14, T15, T16, T17, T18, T20.
 
 ## 3. Verificações de entrega (T20)
 - [ ] URL pública responde apenas por HTTPS (RNF05).
 - [ ] Logs do proxy/plataforma não registram IP (RNF06).
-- [ ] Banco em disco persistente: um link sobrevive a um novo deploy (RNF03).
-- [ ] Backup diário agendado, armazenado fora do disco do banco, e uma restauração executada (RNF04).
+- Não se aplicam ao ambiente de demonstração (ADR 0002): disco persistente (RNF03), backup diário e restauração (RNF04).
 - [ ] Deploy disparado somente por merge na main (RNF08).
 - [ ] CA-54 executado uma vez no ambiente de destino ou equivalente (RNF01, RNF02).

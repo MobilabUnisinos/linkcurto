@@ -39,8 +39,8 @@ Sucesso **(premissa)**: todos os RF cobertos por testes automatizados que passam
 ## 5. Requisitos não funcionais
 - RNF01: suportar pico de 10 redirecionamentos/s em uma única instância.
 - RNF02: latência p95 do redirecionamento abaixo de 200 ms no servidor, nessa carga **(premissa)**.
-- RNF03: SQLite em disco persistente; dados sobrevivem a deploy e reinício.
-- RNF04: backup diário, perda máxima de 24 h; restauração testada ao menos uma vez **(premissa para o teste)**.
+- RNF03: SQLite em disco persistente; dados sobrevivem a deploy e reinício. Não atendido no ambiente de demonstração ([ADR 0002](adr/0002-render.md)).
+- RNF04: backup diário, perda máxima de 24 h; restauração testada ao menos uma vez **(premissa para o teste)**. Sem backup no ambiente de demonstração (ADR 0002).
 - RNF05: API key em variável de ambiente, nunca no repositório nem em logs; troca exige reinício. Tráfego em HTTPS **(premissa)**.
 - RNF06: sem coleta de IP, User-Agent ou referrer nos dados da aplicação; logs do servidor não devem registrar IP **(premissa)**.
 - RNF07: Python 3.12, FastAPI, Pydantic, `sqlite3` apenas em `app/storage.py`.
@@ -66,5 +66,5 @@ Sucesso **(premissa)**: todos os RF cobertos por testes automatizados que passam
 | Falha de escrita | Cliques subcontados | Log de erro (RF10) |
 | Retry de criação | Links duplicados | Aceito; desativar o excedente |
 | Sem rate limit no redirecionamento | Abuso acima da carga prevista | Aceito; mitigar no proxy se necessário |
-| Hospedagem não definida ou com disco efêmero | Perda de todos os links | Decidir em ADR antes do deploy |
+| Hospedagem não definida ou com disco efêmero | Perda de todos os links | Aceito no ambiente de demonstração (ADR 0002) |
 | Escrita a cada clique no SQLite | Contenção se a carga crescer | Suficiente para 10 req/s; rever em ADR |
