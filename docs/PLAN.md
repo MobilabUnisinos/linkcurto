@@ -12,7 +12,7 @@ HTTP ─> main.py ─> api/redirect ─> validation.py / codes.py
 
 | Módulo | Responsabilidade | Não faz |
 |---|---|---|
-| `app/main.py` | `create_app(settings=None, code_generator=..., clock=...)`, montagem das rotas, handler de `StorageError` → 503; expõe `app` | regra de negócio |
+| `app/main.py` | `create_app(db_path=None)`, montagem das rotas, handler de `StorageError` → 503; expõe `app` | regra de negócio |
 | `app/config.py` | `Settings` (Pydantic) a partir do ambiente e validação | ler `.env` |
 | `app/auth.py` | verificação de `X-API-Key` em tempo constante, antes do parse do corpo | |
 | `app/models.py` | modelos Pydantic de request/response e formato das datas | |
@@ -39,13 +39,14 @@ HTTP ─> main.py ─> api/redirect ─> validation.py / codes.py
 Erros do `sqlite3` saem do módulo como `StorageError`.
 
 ### 1.2 Pontos de teste
-- `create_app` recebe `Settings`, `code_generator: Callable[[], str]` e `clock: Callable[[], datetime]`.
+- `create_app` recebe o caminho do banco, que prevalece sobre `LINKCURTO_DB_PATH`; chave e URL pública base vêm do ambiente.
+- `app.main` importa `generate_code` de `app.codes` e o resolve no próprio módulo a cada chamada, para que os testes o substituam.
 - Falhas de banco são simuladas com `monkeypatch` nos métodos de `Storage`.
 - Cada teste usa um banco em `tmp_path` e `TestClient` como context manager (executa o lifespan).
 - O nome do teste inclui o CA: `test_ca23_redirect_ativo`.
 
 ### 1.3 Cuidados
-- Sem `settings`, o ambiente só é lido no lifespan: importar `app.main` não exige variáveis.
+- O ambiente só é lido no lifespan: importar `app.main` não exige variáveis.
 - O FastAPI interpreta o JSON antes de resolver dependências; um `Depends` simples não atende CA-05. Usar middleware em `/api/` ou rota customizada.
 - A rota `/{code}` é registrada por último, para não capturar `/docs` e `/openapi.json`.
 - Rotas `def` (não `async`), pois o `sqlite3` é bloqueante.
@@ -79,7 +80,18 @@ Em cada task: escrever os testes dos CAs, vê-los falhar, implementar até passa
 | T20 | Deploy pelo Actions após merge na main; verificações de entrega | — | T15 a T19 |
 
 **Status**
-- T01: testes de aceite concluídos (CA-01 a CA-54, commit `aa54818`). Pendente da entrega descrita na tabela: `app/`, `pyproject.toml`, `config.py` e `create_app`.
+
+| Task | Situação | CAs que passam | CAs pendentes |
+|---|---|---|---|
+| T01 | [x] concluída | CA-01, CA-02 | — |
+| T02 | [x] concluída | CA-52, CA-53 | — |
+| T03 | [ ] implementada | — | CA-05 (aguarda T12) |
+| T04 | [ ] implementada | CA-13, CA-14 | CA-09 a CA-12 (aguardam T12) |
+| T05 | [ ] implementada | CA-07, CA-08, CA-16 | CA-15 (aguarda T12) |
+
+- Testes de aceite (CA-01 a CA-54) escritos no commit `aa54818`.
+- CA-05, CA-09 a CA-12 e CA-15 contam os links por `GET /api/links`, entregue só na T12. Em uma execução à parte, com essa contagem feita direto no banco por um plugin temporário (sem alterar `tests/`), os seis passaram. As tasks são marcadas quando passarem na suíte sem o plugin.
+- CA-52 depende da criação pela API e passou a partir da T05.
 
 T08 depende de T09 porque os testes observam a contagem pela consulta. CA-18 e CA-46 desativam links direto pelo armazenamento.
 
