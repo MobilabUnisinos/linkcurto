@@ -78,6 +78,9 @@ Em cada task: escrever os testes dos CAs, vê-los falhar, implementar até passa
 | T19 | GitHub Actions: lint e testes em PR | — | T01 |
 | T20 | Deploy pelo Actions após merge na main; verificações de entrega | — | T15 a T19 |
 
+**Status**
+- T01: testes de aceite concluídos (CA-01 a CA-54, commit `aa54818`). Pendente da entrega descrita na tabela: `app/`, `pyproject.toml`, `config.py` e `create_app`.
+
 T08 depende de T09 porque os testes observam a contagem pela consulta. CA-18 e CA-46 desativam links direto pelo armazenamento.
 
 Ordem de execução: T01, T02, T19, T03, T05, T04, T06, T07, T09, T08, T10, T11, T12, T13, T14, T15, T16, T17, T18, T20.
