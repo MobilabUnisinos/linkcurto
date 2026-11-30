@@ -88,8 +88,10 @@ Em cada task: escrever os testes dos CAs, vê-los falhar, implementar até passa
 | T03 | [x] concluída | CA-05 | — |
 | T04 | [x] concluída | CA-09 a CA-14 | — |
 | T05 | [x] concluída | CA-07, CA-08, CA-15, CA-16 | — |
+| T06 | [x] concluída | CA-17 a CA-20 | — |
 | T12 | [x] concluída | CA-36 a CA-38, CA-40, CA-41 | — |
 
+- T19: workflow em `.github/workflows/ci.yml`, ainda não executado no GitHub. Enquanto houver CAs pendentes, o passo de testes falha.
 - Testes de aceite (CA-01 a CA-54) escritos no commit `aa54818`.
 - A T12 foi antecipada: CA-05, CA-09 a CA-12 e CA-15 contam os links por `GET /api/links`.
 - CA-52 depende da criação pela API e passou a partir da T05.
