@@ -5,6 +5,17 @@
 - Lint/format: `ruff check --fix . && ruff format .`
 - Rodar local: `uvicorn app.main:app --reload`
 
+Rodar local exige as variáveis abaixo exportadas no terminal (exemplos em `.env.example`; a aplicação não carrega arquivos `.env`):
+
+| Variável | Exemplo |
+|---|---|
+| `LINKCURTO_API_KEY` | `troque-esta-chave` |
+| `LINKCURTO_PUBLIC_BASE_URL` | `http://localhost:8000` |
+| `LINKCURTO_DB_PATH` | `linkcurto.db` |
+
+As rotas `/api/links...` exigem o header `X-API-Key` com o valor de `LINKCURTO_API_KEY` (bash):
+`curl -H "X-API-Key: $LINKCURTO_API_KEY" http://localhost:8000/api/links`
+
 ## Fluxo de trabalho (ADLC)
 - Fonte da verdade: docs/SPEC.md. Não implemente nada que não esteja na spec.
 - Ordem: spec → testes → implementação. Nunca altere testes para fazê-los passar.
