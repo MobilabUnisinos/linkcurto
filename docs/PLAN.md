@@ -91,6 +91,7 @@ Em cada task: escrever os testes dos CAs, vê-los falhar, implementar até passa
 | T05 | [x] concluída | CA-07, CA-08, CA-15, CA-16 | — |
 | T06 | [x] concluída | CA-17 a CA-20 | — |
 | T07 | [x] concluída | CA-21, CA-23 | — |
+| T09 | [x] concluída | CA-31, CA-33, CA-35 | — |
 | T12 | [x] concluída | CA-36 a CA-38, CA-40, CA-41 | — |
 | T18 | [x] concluída | — | — |
 | T20 | [ ] arquivos escritos, deploy não executado | — | — |
