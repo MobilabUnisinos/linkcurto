@@ -62,3 +62,12 @@ def list_links(
         limit=limit,
         offset=offset,
     )
+
+
+@router.get("/links/{code}")
+def get_link(code: str, request: Request) -> LinkOut:
+    state = request.app.state
+    link = state.storage.get_link(code)
+    if link is None:
+        raise HTTPException(404, detail="not_found")
+    return LinkOut.from_link(link, state.settings.public_base_url)
