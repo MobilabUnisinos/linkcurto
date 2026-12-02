@@ -22,3 +22,12 @@ RESERVED_NAMES = frozenset(
 
 def generate_code() -> str:
     return "".join(secrets.choice(_ALPHABET) for _ in range(_LENGTH))
+
+
+def is_code(value: str) -> bool:
+    """Tem o formato de um código e não é um nome reservado."""
+    return (
+        len(value) == _LENGTH
+        and all(character in _ALPHABET for character in value)
+        and value not in RESERVED_NAMES
+    )
