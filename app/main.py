@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from app import api
+from app import api, redirect
 from app.auth import ApiKeyMiddleware
 from app.codes import generate_code
 from app.config import Settings
@@ -64,6 +64,8 @@ def create_app(db_path: str | None = None) -> FastAPI:
     app.add_exception_handler(RequestValidationError, _invalid_request)
     app.add_exception_handler(HTTPException, _http_error)
     app.include_router(api.router)
+    # por último: `/{code}` não pode capturar as demais rotas
+    app.include_router(redirect.router)
     return app
 
 
