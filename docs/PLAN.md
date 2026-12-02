@@ -64,9 +64,9 @@ Em cada task: escrever os testes dos CAs, vê-los falhar, implementar até passa
 | T04 | `validation.py` | CA-09 a CA-14 | T03, T05, T12 (CA-09 a CA-12) |
 | T05 | `POST /api/links` (caminho feliz e erros estruturais) e `models.py` | CA-07, CA-08, CA-15, CA-16 | T02, T03, T12 (CA-15) |
 | T06 | `codes.py` e laço de colisão | CA-17 a CA-20 | T05 |
-| T07 | `GET /{code}`: 302, 404, formato e reservados | CA-21, CA-23, CA-30 (GET), CA-31, CA-32 | T05, T06 |
-| T08 | Contagem atômica de cliques | CA-22, CA-24, CA-26, CA-27, CA-34 | T07, T09 |
-| T09 | `GET /api/links/{code}` | CA-33, CA-35 | T07 |
+| T07 | `GET /{code}`: 302, 404, formato e reservados | CA-21, CA-23 | T05, T06 |
+| T08 | Contagem atômica de cliques | CA-22, CA-24, CA-26, CA-27, CA-32, CA-34 | T07, T09 |
+| T09 | `GET /api/links/{code}` | CA-31, CA-33, CA-35 | T07 |
 | T10 | `HEAD /{code}` | CA-06, CA-25, CA-30 | T08 |
 | T11 | Falhas no redirecionamento: log e 503 | CA-28, CA-29 | T10 |
 | T12 | Listagem paginada | CA-36 a CA-38, CA-40, CA-41 | T05 (implementação) |
@@ -104,6 +104,8 @@ Em cada task: escrever os testes dos CAs, vê-los falhar, implementar até passa
 Em "Depende de", os CAs entre parênteses são os que só podem ser verificados com aquela dependência. A T12 precisa apenas da implementação da T05 (que usa T02 e T03); T03, T04 e T05 são concluídas junto com ela.
 
 T08 depende de T09 porque os testes observam a contagem pela consulta. CA-18 e CA-46 desativam links direto pelo armazenamento.
+
+A T07 implementa também o 404 de código inexistente, fora do formato ou reservado, mas os testes desses casos só passam depois: CA-31 na T09 (confere a contagem pela consulta), CA-32 na T08 (simula falha em `record_click`) e CA-30 na T10 (também exige `HEAD`).
 
 Ordem de execução: T01, T02, T19, T03, T05, T12, T04, T06, T07, T09, T08, T10, T11, T13, T21, T14, T15, T16, T17, T18, T20.
 
